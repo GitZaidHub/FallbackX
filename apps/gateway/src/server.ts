@@ -1,16 +1,23 @@
 import 'dotenv/config';
 import {createRedisClient} from '@fallbackx/cache';
 import {loadConfig} from '@fallbackx/config';
-import {ApiKeyService, AuthService, ProjectService} from '@fallbackx/core';
+import {
+  ApiKeyService,
+  AuthService,
+  LLMOrchestrator,
+  ProjectService,
+  RoutingPolicyService,
+} from '@fallbackx/core';
 import {
   DrizzleApiKeyRepository,
   DrizzleAuditLogRepository,
   DrizzleProjectRepository,
+  DrizzleRoutingPolicyRepository,
   DrizzleUserRepository,
   createDatabaseClient,
   createDrizzleDatabase,
 } from '@fallbackx/database';
-import {GroqProvider, ProviderRegistry} from '@fallbackx/providers';
+import {GeminiProvider, GroqProvider, ProviderRegistry} from '@fallbackx/providers';
 import {createLogger, sanitizeErrorMessage} from '@fallbackx/shared';
 import {buildGatewayApp} from './app';
 
@@ -30,6 +37,9 @@ async function start(): Promise<void> {
   }
   if (!config.providers.groq.apiKey) {
     logger.warn('GROQ_API_KEY is unset; Groq completion requests will return 503 until configured');
+  }
+  if (!config.providers.gemini.apiKey) {
+    logger.warn('GEMINI_API_KEY is unset; Gemini completion requests will return 503 until configured');
   }
 
   const db = createDatabaseClient({
@@ -54,6 +64,7 @@ async function start(): Promise<void> {
   const projectRepository = new DrizzleProjectRepository(drizzleDb);
   const apiKeyRepository = new DrizzleApiKeyRepository(drizzleDb);
   const auditLogRepository = new DrizzleAuditLogRepository(drizzleDb);
+  const routingPolicyRepository = new DrizzleRoutingPolicyRepository(drizzleDb);
 
   const authService = new AuthService({
     userRepository,
@@ -88,6 +99,24 @@ async function start(): Promise<void> {
       allowInsecureHttp: config.nodeEnv !== 'production',
     }),
   );
+  providerRegistry.register(
+    new GeminiProvider({
+      ...(config.providers.gemini.apiKey ? {apiKey: config.providers.gemini.apiKey} : {}),
+      defaultTimeoutMs: config.providers.gemini.timeoutMs,
+    }),
+  );
+
+  const routingPolicyService = new RoutingPolicyService({
+    routingPolicyRepository,
+    projectService,
+    auditLogRepository,
+    providerRegistry,
+  });
+
+  const orchestrator = new LLMOrchestrator({
+    providerRegistry,
+    routingPolicyService,
+  });
 
   const app = await buildGatewayApp({
     config,
@@ -97,6 +126,8 @@ async function start(): Promise<void> {
       projectService,
       apiKeyService,
       providerRegistry,
+      routingPolicyService,
+      orchestrator,
     },
   });
 

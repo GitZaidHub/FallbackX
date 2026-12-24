@@ -7,6 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@fallbackx/shared": "workspace:*"
+    "@fallbackx/shared": "workspace:*",
+    "@google/genai": "^2.4.0"
   }
 }

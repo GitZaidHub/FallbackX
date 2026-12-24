@@ -2,6 +2,7 @@ import {
   boolean,
   char,
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
@@ -117,4 +118,33 @@ export const auditLogs = pgTable(
     index('audit_logs_actor_user_created_idx').on(table.actorUserId, table.createdAt),
     index('audit_logs_action_idx').on(table.action),
   ],
+);
+
+export const routingPolicies = pgTable(
+  'routing_policies',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, {onDelete: 'cascade'}),
+    version: integer('version').notNull().default(1),
+    name: varchar('name', {length: 120}).notNull().default('default'),
+    enabled: boolean('enabled').notNull().default(true),
+    targets: jsonb('targets').$type<Array<{
+      provider: string;
+      model: string;
+      priority: number;
+      timeoutMs?: number;
+      enabled: boolean;
+    }>>().notNull(),
+    maxFallbackAttempts: integer('max_fallback_attempts').notNull().default(3),
+    requireCapabilities: jsonb('require_capabilities').$type<{
+      streaming?: boolean;
+      jsonMode?: boolean;
+      systemPrompt?: boolean;
+    }>().notNull().default({systemPrompt: true}),
+    createdAt: timestamp('created_at', {withTimezone: true}).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', {withTimezone: true}).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('routing_policies_project_unique_idx').on(table.projectId)],
 );

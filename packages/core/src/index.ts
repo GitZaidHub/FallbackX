@@ -20,3 +20,17 @@ export {
   type CreateApiKeyCommand,
   type CreatedApiKeyResult,
 } from './services/api-key-service';
+export * from './routing/types';
+export * from './routing/compatibility';
+export {
+  RoutingPolicyService,
+  type RoutingPolicyServiceDependencies,
+} from './routing/policy-service';
+export {
+  AUTO_MODEL_ID,
+  AllProvidersFailedError,
+  LLMOrchestrator,
+  shouldFailoverOnError,
+  type LLMOrchestratorDependencies,
+  type OrchestratorExecuteOptions,
+} from './routing/orchestrator';

@@ -66,6 +66,11 @@ const rawEnvSchema = z
       .optional(),
     GROQ_BASE_URL: z.string().url().default('https://api.groq.com/openai/v1'),
     GROQ_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(30000),
+    GEMINI_API_KEY: z
+      .string()
+      .transform((value) => value.trim())
+      .optional(),
+    GEMINI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(30000),
   })
   .superRefine((env, ctx) => {
     const origins = parseOrigins(env.CORS_ALLOWED_ORIGINS);
@@ -143,6 +148,10 @@ export interface AppConfig {
       baseUrl: string;
       timeoutMs: number;
     };
+    gemini: {
+      apiKey?: string;
+      timeoutMs: number;
+    };
   };
 }
 
@@ -197,6 +206,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
         ...(parsed.GROQ_API_KEY ? {apiKey: parsed.GROQ_API_KEY} : {}),
         baseUrl: parsed.GROQ_BASE_URL,
         timeoutMs: parsed.GROQ_TIMEOUT_MS,
+      },
+      gemini: {
+        ...(parsed.GEMINI_API_KEY ? {apiKey: parsed.GEMINI_API_KEY} : {}),
+        timeoutMs: parsed.GEMINI_TIMEOUT_MS,
       },
     },
   };

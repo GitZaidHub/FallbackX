@@ -8,3 +8,13 @@ export {
   GroqProvider,
   type GroqProviderOptions,
 } from './adapters/groq';
+export {
+  GEMINI_MODELS,
+  GeminiProvider,
+  convertMessagesForGemini,
+  type GeminiCreateParams,
+  type GeminiInteractionResponse,
+  type GeminiInteractionsClient,
+  type GeminiProviderOptions,
+  type GeminiStreamEvent,
+} from './adapters/gemini';

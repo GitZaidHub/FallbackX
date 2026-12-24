@@ -2,7 +2,13 @@ import crypto from 'node:crypto';
 import cors from '@fastify/cors';
 import Fastify, {type FastifyError, type FastifyInstance} from 'fastify';
 import type {AppConfig} from '@fallbackx/config';
-import type {ApiKeyService, AuthService, ProjectService} from '@fallbackx/core';
+import type {
+  ApiKeyService,
+  AuthService,
+  LLMOrchestrator,
+  ProjectService,
+  RoutingPolicyService,
+} from '@fallbackx/core';
 import type {ProviderRegistry} from '@fallbackx/providers';
 import {
   GatewayError,
@@ -16,12 +22,15 @@ import {registerAuthRoutes} from './routes/auth';
 import {registerCompletionRoutes} from './routes/completions';
 import {registerHealthRoutes} from './routes/health';
 import {registerProjectRoutes} from './routes/projects';
+import {registerRoutingRoutes} from './routes/routing';
 
 export interface GatewayServices {
   authService: AuthService;
   projectService: ProjectService;
   apiKeyService: ApiKeyService;
   providerRegistry?: ProviderRegistry;
+  routingPolicyService?: RoutingPolicyService;
+  orchestrator?: LLMOrchestrator;
 }
 
 export interface GatewayDependencies {
@@ -77,6 +86,12 @@ export async function buildGatewayApp(deps: GatewayDependencies): Promise<Fastif
     allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key', 'X-Request-Id'],
     exposedHeaders: [
       'X-Request-Id',
+      'X-FallbackX-Provider',
+      'X-FallbackX-Model',
+      'X-FallbackX-Latency-Ms',
+      'X-FallbackX-Fallback-Used',
+      'X-FallbackX-Attempts',
+      'X-FallbackX-Policy-Version',
       'RateLimit-Limit',
       'RateLimit-Remaining',
       'RateLimit-Reset',
@@ -151,9 +166,17 @@ export async function buildGatewayApp(deps: GatewayDependencies): Promise<Fastif
     await registerProjectRoutes(app, services.projectService, guards);
     await registerApiKeyRoutes(app, services.apiKeyService, guards);
 
+    if (services.routingPolicyService) {
+      await registerRoutingRoutes(app, services.routingPolicyService, guards);
+    }
+
     if (services.providerRegistry) {
       await registerCompletionRoutes(app, services.providerRegistry, guards, {
-        maxTimeoutMs: config.providers.groq.timeoutMs,
+        maxTimeoutMs: Math.max(
+          config.providers.groq.timeoutMs,
+          config.providers.gemini.timeoutMs,
+        ),
+        orchestrator: services.orchestrator,
       });
     }
   }

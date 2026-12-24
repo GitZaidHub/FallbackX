@@ -6,8 +6,8 @@ const MODULES = [
   {path: 'packages/config', role: 'Zod environment validation and production CORS invariants', phase: 'Phase 1'},
   {path: 'packages/database', role: 'PostgreSQL pool, Drizzle schema/migrations, repositories', phase: 'Phases 1–2'},
   {path: 'packages/cache', role: 'Redis client wrapper (fail-fast) and PING probe', phase: 'Phase 1'},
-  {path: 'packages/core', role: 'Auth, RBAC, projects, API keys, audit logging', phase: 'Phase 2'},
-  {path: 'packages/providers', role: 'LLMProvider interface, SSRF guard, Groq adapter', phase: 'Phase 3'},
+  {path: 'packages/core', role: 'Auth, RBAC, projects, API keys, routing & LLMOrchestrator', phase: 'Phases 2 & 5'},
+  {path: 'packages/providers', role: 'LLMProvider interface, SSRF guard, Groq & Gemini adapters', phase: 'Phases 3–4'},
   {path: 'packages/rate-limiter', role: 'Distributed Redis Lua rate limiters', phase: 'Phase 7'},
   {path: 'packages/usage', role: 'Token quotas, budgets, and versioned cost calculation', phase: 'Phase 8'},
   {path: 'apps/worker', role: 'BullMQ asynchronous usage and cleanup worker', phase: 'Phases 8 & 12'},
@@ -26,7 +26,8 @@ const ENDPOINTS = [
   {method: 'CRUD', path: '/v1/projects/:projectId/api-keys', description: 'Single-reveal HMAC-SHA256 API keys and revocation'},
   {method: 'GET', path: '/v1/projects/:projectId/audit-logs', description: 'Tenant-scoped security audit trail (owner/admin)'},
   {method: 'GET', path: '/v1/models', description: 'OpenAI-compatible model catalog (models:read scope)'},
-  {method: 'POST', path: '/v1/chat/completions', description: 'Unified chat completion via Groq adapter (llm:invoke scope)'},
+  {method: 'GET/PUT', path: '/v1/projects/:projectId/routing-policy', description: 'Per-tenant fallback chains with RBAC & version tracking'},
+  {method: 'POST', path: '/v1/chat/completions', description: 'Orchestrated completion with automatic Groq ↔ Gemini failover'},
 ];
 
 export default function App() {
@@ -43,7 +44,7 @@ export default function App() {
             </h1>
           </div>
           <span className="border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-            Phase 3 Complete
+            Phase 5 Complete
           </span>
         </div>
       </header>
@@ -102,7 +103,7 @@ export default function App() {
 
         <section className="border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-5 py-3">
-            <h2 className="text-sm font-semibold text-slate-900">Implemented Endpoints (Phases 1–3)</h2>
+            <h2 className="text-sm font-semibold text-slate-900">Implemented Endpoints (Phases 1–5)</h2>
           </div>
           <div className="divide-y divide-slate-100">
             {ENDPOINTS.map((endpoint) => (
@@ -120,7 +121,7 @@ export default function App() {
         </section>
 
         <footer className="border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900">
-          Next milestone: <strong>Phase 4</strong> (Google Gemini integration and cross-provider response normalization). Waiting for approval.
+          Next milestone: <strong>Phase 6</strong> (Distributed Redis circuit breaker and retry engine with exponential backoff + jitter). Waiting for approval.
         </footer>
       </main>
     </div>
