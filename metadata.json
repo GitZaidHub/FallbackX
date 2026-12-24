@@ -1,0 +1,6 @@
+{
+  "name": "FallbackX",
+  "description": "Multi-tenant LLM gateway with distributed rate limiting, circuit breakers, and automatic provider failover.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

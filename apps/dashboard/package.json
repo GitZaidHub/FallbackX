@@ -1,0 +1,7 @@
+{
+  "name": "@fallbackx/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Next.js management dashboard (planned for Phase 11)."
+}

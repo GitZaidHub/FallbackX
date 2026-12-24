@@ -1,0 +1,24 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "paths": {
+      "@fallbackx/shared": ["./packages/shared/src/index.ts"],
+      "@fallbackx/config": ["./packages/config/src/index.ts"],
+      "@fallbackx/database": ["./packages/database/src/index.ts"],
+      "@fallbackx/cache": ["./packages/cache/src/index.ts"],
+      "@fallbackx/core": ["./packages/core/src/index.ts"],
+      "@fallbackx/providers": ["./packages/providers/src/index.ts"],
+      "@fallbackx/rate-limiter": ["./packages/rate-limiter/src/index.ts"],
+      "@fallbackx/usage": ["./packages/usage/src/index.ts"]
+    }
+  },
+  "include": [
+    "apps/gateway/src/**/*.ts",
+    "packages/*/src/**/*.ts",
+    "tests/**/*.ts",
+    "scripts/**/*.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

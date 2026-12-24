@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "paths": {
+      "@fallbackx/shared": ["../../packages/shared/src/index.ts"],
+      "@fallbackx/config": ["../../packages/config/src/index.ts"],
+      "@fallbackx/core": ["../../packages/core/src/index.ts"],
+      "@fallbackx/database": ["../../packages/database/src/index.ts"],
+      "@fallbackx/providers": ["../../packages/providers/src/index.ts"],
+      "@fallbackx/cache": ["../../packages/cache/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}
